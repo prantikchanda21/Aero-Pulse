@@ -14,9 +14,13 @@ export default function Hero({ cityName, onReport }: HeroProps) {
           <MapPin size={14} aria-hidden="true" /> {cityName.toUpperCase()} / ENVIRONMENTAL MONITOR
         </div>
         <h1>
-          Breathe better. <span>Move smarter.</span>
+          Beat winter smog. <span>Breathe better together.</span>
         </h1>
-        <p>Explore urban air, plan lower-exposure journeys and make informed outdoor decisions.</p>
+        <p>
+          A GenAI air-quality assistant for families and communities: low-emission daily routines, indoor air
+          hacks and greener alternatives tailored to your city and lifestyle, with the impact of every choice
+          explained.
+        </p>
       </div>
       <button type="button" className="primary" onClick={onReport}>
         <TriangleAlert size={17} aria-hidden="true" /> Report local hazard

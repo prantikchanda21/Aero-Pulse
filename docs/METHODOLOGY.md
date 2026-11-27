@@ -62,6 +62,23 @@ highest mean AQI.
 Sensitivity multipliers (asthma 1.5, elderly/children 1.4) scale the index before thresholds at 100 and 150 are
 applied; NO₂ above 100 µg/m³ (scaled) also triggers caution. Guidance is educational, not medical advice.
 
+## 8. Smog Action Plan impact estimates
+
+Implemented in `src/utils/actionPlan.ts`.
+
+- **Timing:** `1 − mean AQI(best window) / mean AQI(worst window)`, the relative particulate exposure for the same
+  activity done at the best time instead of the worst.
+- **Route:** `1 − dose(cleanest) / dose(fastest)` from §4.
+- **Commute CO₂:** `factor(mode) × one-way km × 2 × 5 days`, using indicative per-passenger-km factors (car 0.17,
+  two-wheeler 0.06, bus 0.05, metro/train 0.03, walk/cycle 0 kg CO₂). The suggested alternative is walking for trips
+  of 2 km or less and cycling up to 6 km when AQI ≤ 150, otherwise metro/train.
+- **Indoor measures:** qualitative or typical published ranges (e.g. a correctly sized HEPA purifier in a closed room
+  typically reduces PM2.5 by 50–80%; N95/FFP2 respirators filter ≥ 95% of fine particles when well fitted).
+- **Smog season:** November–February in the city's local time; winter temperature inversions trap pollutants near
+  the ground around dawn and after sunset.
+
+These figures help compare choices; they are not personal measurements.
+
 ## Limitations
 
 No calibrated uncertainty intervals; no validation against local monitors; hazard reports re-rank candidates but

@@ -4,14 +4,19 @@ import { UI } from '../config/constants';
 import { answerIndexFor } from '../utils/insights';
 import { sanitize } from '../utils/security';
 
+/** Order matches the answer indices in utils/insights (ANSWER). */
 const QUICK_PROMPTS = [
   'Is it safe outside?',
   'Compare my routes',
   'Best time to exercise?',
   'Explain pollutants',
+  'Plan my family’s day',
+  'Indoor air hacks',
+  'Greener alternatives',
 ] as const;
 
-const INITIAL_REPLY = 'Ask about your current air quality, route, or outdoor activity.';
+const INITIAL_REPLY =
+  'Ask about today’s smog, your family’s routine, indoor air, greener commutes or the best time to go out.';
 
 interface AirAssistantProps {
   /** Dashboard summary sent to the optional AI enhancement. */
@@ -116,7 +121,7 @@ export default function AirAssistant({ context, answers }: AirAssistantProps) {
         </label>
         <input
           id={inputId}
-          placeholder="Ask about your air…"
+          placeholder="e.g. How do I keep my kids safe indoors?"
           maxLength={UI.QUESTION_MAX_LENGTH}
           autoComplete="off"
           value={message}

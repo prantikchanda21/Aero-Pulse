@@ -13,12 +13,14 @@ import Navbar from './components/Navbar';
 import NeighborhoodTable from './components/NeighborhoodTable';
 import RoutePlanner from './components/RoutePlanner';
 import SiteFooter from './components/SiteFooter';
+import SmogActionPlan from './components/SmogActionPlan';
 import StatsGrid from './components/StatsGrid';
 import ZoneInspector from './components/ZoneInspector';
 import { UI } from './config/constants';
 import { cities, findCity } from './data/cityPresets';
 import { useAirQuality } from './hooks/useAirQuality';
 import { useHazardReports } from './hooks/useHazardReports';
+import { useLifestyle } from './hooks/useLifestyle';
 import { useRouteCandidates } from './hooks/useRouteCandidates';
 import { useTheme } from './hooks/useTheme';
 import { clearCache } from './services/apiClient';
@@ -32,6 +34,7 @@ import type {
   Profile,
   Zone,
 } from './types/airQuality';
+import { buildActionPlan } from './utils/actionPlan';
 import { advice, aqi, assess, distance, field } from './utils/aqiEngine';
 import { buildAnswers, buildContext } from './utils/insights';
 import { chooseRoutes } from './utils/routing';
@@ -64,6 +67,7 @@ export default function App() {
   const air = useAirQuality(city, refreshToken);
   const paths = useRouteCandidates(city, origin, destination, refreshToken);
   const { active: hazards, report } = useHazardReports(city.id);
+  const [lifestyle, updateLifestyle] = useLifestyle();
 
   const routes = useMemo(
     () => chooseRoutes(paths.map((p) => assess(p, city, air.pollutants, hazards, mode, profile))),
@@ -77,6 +81,20 @@ export default function App() {
   const index = aqi(pollutants);
   const recommendation = advice(pollutants, profile);
 
+  const plan = useMemo(
+    () =>
+      buildActionPlan({
+        city,
+        hours: air.hours,
+        index,
+        profile,
+        lifestyle,
+        fast: routes.fast,
+        clean: routes.clean,
+      }),
+    [city, air.hours, index, profile, lifestyle, routes.fast, routes.clean],
+  );
+
   const answers = useMemo(
     () =>
       buildAnswers({
@@ -87,12 +105,13 @@ export default function App() {
         hours: air.hours,
         fast: routes.fast,
         clean: routes.clean,
+        plan,
       }),
-    [city, selected, pollutants, recommendation, air.hours, routes.fast, routes.clean],
+    [city, selected, pollutants, recommendation, air.hours, routes.fast, routes.clean, plan],
   );
   const context = useMemo(
-    () => buildContext(city, profile, air.source, answers),
-    [city, profile, air.source, answers],
+    () => buildContext(city, profile, air.source, answers, lifestyle),
+    [city, profile, air.source, answers, lifestyle],
   );
 
   const changeCity = useCallback((id: string) => {
@@ -259,6 +278,13 @@ export default function App() {
             </ErrorBoundary>
           </aside>
         </div>
+
+        <SmogActionPlan
+          cityName={city.name}
+          lifestyle={lifestyle}
+          onLifestyleChange={updateLifestyle}
+          plan={plan}
+        />
 
         <p className="notice" role="status" aria-live="polite">
           {notice}

@@ -15,6 +15,7 @@
     "src/types/airQuality.ts",
     "src/data/cityPresets.ts",
     "src/utils/aqiEngine.ts",
+    "src/utils/actionPlan.ts",
     "src/utils/format.ts",
     "src/utils/hazards.ts",
     "src/utils/insights.ts",

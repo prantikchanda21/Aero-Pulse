@@ -35,7 +35,7 @@
     "postcss": "^8.4.49",
     "autoprefixer": "^10.4.20"
   },
-  "description": "Urban air-quality intelligence: neighbourhood exposure estimates, lower-exposure route planning, 24-hour outlook and local hazard reporting.",
+  "description": "GenAI urban air-quality assistant helping families navigate winter smog with low-emission routines, indoor air hacks and sustainable alternatives, with the impact of each choice explained.",
   "engines": {
     "node": ">=20"
   }

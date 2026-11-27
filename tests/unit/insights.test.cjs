@@ -51,6 +51,10 @@ describe('answerIndexFor', () => {
     assert.equal(answerIndexFor('Best time to exercise?'), ANSWER.TIMING);
     assert.equal(answerIndexFor('what about PM2.5 levels'), ANSWER.POLLUTANTS);
     assert.equal(answerIndexFor('Is it safe outside?'), ANSWER.SAFETY);
+    assert.equal(answerIndexFor('Plan my family’s day'), ANSWER.ROUTINE);
+    assert.equal(answerIndexFor('How do I keep my kids safe indoors?'), ANSWER.INDOOR);
+    assert.equal(answerIndexFor('Greener alternatives to driving'), ANSWER.SUSTAINABLE);
+    assert.equal(answerIndexFor('What is my carbon impact?'), ANSWER.SUSTAINABLE);
   });
 });
 
@@ -62,7 +66,7 @@ describe('buildAnswers', () => {
   const path = simulatedPaths(city, city.zones[1].coord, city.zones[2].coord)[0];
   const route = assess(path, city, air.pollutants, [], 'Commute', 'General Adult');
 
-  it('produces four grounded answers with real numbers', () => {
+  it('produces grounded answers with real numbers', () => {
     const answers = buildAnswers({
       city,
       zone,
@@ -72,7 +76,7 @@ describe('buildAnswers', () => {
       fast: route,
       clean: route,
     });
-    assert.equal(answers.length, 4);
+    assert.equal(answers.length, 7);
     assert.ok(answers[ANSWER.SAFETY].includes(zone.name) && answers[ANSWER.SAFETY].includes(recommendation));
     assert.match(answers[ANSWER.ROUTES], /Fastest candidate: \d+\.\d min/);
     assert.match(answers[ANSWER.TIMING], /\d{2}:\d{2}–\d{2}:\d{2}/);
@@ -88,6 +92,49 @@ describe('buildAnswers', () => {
       hours: air.hours,
     });
     assert.equal(answers[ANSWER.ROUTES], 'Select distinct route endpoints.');
+  });
+
+  it('adds plan-based routine, indoor and sustainable answers', () => {
+    const { buildActionPlan, DEFAULT_LIFESTYLE } = load('utils/actionPlan.js');
+    const plan = buildActionPlan({
+      city,
+      hours: air.hours,
+      index: 120,
+      profile: 'General Adult',
+      lifestyle: DEFAULT_LIFESTYLE,
+      fast: route,
+      clean: route,
+    });
+    const answers = buildAnswers({
+      city,
+      zone,
+      pollutants: air.pollutants,
+      recommendation,
+      hours: air.hours,
+      plan,
+    });
+    assert.equal(answers.length, 7);
+    assert.match(answers[ANSWER.ROUTINE], /low-emission routine: 1\./);
+    assert.match(answers[ANSWER.INDOOR], /Indoor air hacks/);
+    assert.match(answers[ANSWER.SUSTAINABLE], /kg of CO₂ a week/);
+  });
+
+  it('prompts for household details when no plan is available', () => {
+    const answers = buildAnswers({
+      city,
+      zone,
+      pollutants: air.pollutants,
+      recommendation,
+      hours: air.hours,
+    });
+    assert.match(answers[ANSWER.INDOOR], /household details/);
+  });
+
+  it('buildContext includes household lifestyle and respects the length cap', () => {
+    const { DEFAULT_LIFESTYLE } = load('utils/actionPlan.js');
+    const ctx = buildContext(city, 'General Adult', 'live', ['x'.repeat(10_000)], DEFAULT_LIFESTYLE);
+    assert.match(ctx, /Household: Family with children; commute Car 8 km/);
+    assert.equal(ctx.length, 6000);
   });
 
   it('buildContext joins all parts on new lines', () => {

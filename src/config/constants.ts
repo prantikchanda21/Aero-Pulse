@@ -61,6 +61,8 @@ export const UI = {
   MIN_ROUTE_DISTANCE_KM: 0.01,
   /** Maximum characters accepted by the assistant input. */
   QUESTION_MAX_LENGTH: 300,
+  /** Must not exceed the server's context limit (api/assistant.js). */
+  CONTEXT_MAX_LENGTH: 6_000,
   /** Maximum characters of an assistant answer that are rendered. */
   ANSWER_MAX_LENGTH: 1_500,
   /** Client-side timeout for the optional Gemini call. */
@@ -81,6 +83,7 @@ export const NETWORK = {
 export const STORAGE_KEYS = {
   HAZARDS: 'aero-hazards',
   THEME: 'aero-theme',
+  LIFESTYLE: 'aero-lifestyle',
 } as const;
 
 /** AQI bands used for the colour legend (lower bound of each band). */

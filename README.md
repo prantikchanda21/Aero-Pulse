@@ -1,40 +1,40 @@
-# AeroPulse — Urban Air Intelligence
+# AeroPulse — Urban Air Quality Assistant
 
-> **Breathe better. Move smarter.** AeroPulse turns regional air-quality forecasts into street-level,
-> personalised decisions: _where_ the air is cleaner, _which route_ lowers what you inhale, and _when_
-> it is better to go outside.
+> **PromptWars Challenge 6: Urban Air Quality Assistant.**
+> _"Create a GenAI-powered assistant that helps families and communities navigate severe winter smog and urban air
+> pollution. The application should suggest low-emission daily routines, indoor air quality hacks, and sustainable
+> alternatives tailored to their location and lifestyle, while clearly explaining the direct impact of their
+> choices."_
 
 [![CI](https://img.shields.io/badge/CI-typecheck%20%7C%20tests%20%7C%20build%20%7C%20audit-10b981)](.github/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-104%20passing-10b981)
+![Tests](https://img.shields.io/badge/tests-131%20passing-10b981)
 ![Coverage](https://img.shields.io/badge/core%20coverage-99%25-10b981)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
 
 ---
 
-## 1. Problem
+## 1. How AeroPulse answers the brief
 
-City air quality is usually published as a single number for an entire metro area. That hides the
-facts that matter to a person deciding what to do right now:
+| Requirement in the brief              | Where it lives in AeroPulse                                                                                                                                                                                                                                                |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **GenAI-powered assistant**           | _Ask AeroPulse_ panel: grounded local answers from the live dashboard, optionally rephrased by **Google Gemini** through a hardened server proxy (`api/assistant.js`). The prompt is given the household profile and every estimate, so answers stay specific and factual. |
+| **Families and communities**          | Household types (adults, family with children, living with elderly) and health profiles change thresholds and advice; community hazard reports (open burning, construction dust, traffic, smoke) feed back into everyone's map on the device.                              |
+| **Severe winter smog**                | Automatic smog-season detection (Nov–Feb) with inversion guidance, a 24-hour outlook that flags the worst smog window, and Delhi/Mumbai/Bengaluru plus London and New York presets.                                                                                        |
+| **Low-emission daily routines**       | _Smog Action Plan → Daily routine_: best outdoor window, smart ventilation timing, cleanest-route travel, respirator guidance, winter dawn/dusk advice.                                                                                                                    |
+| **Indoor air-quality hacks**          | _Smog Action Plan → Indoor air_: clean-room HEPA sizing (CADR rule), DIY Corsi-Rosenthal box, cooking-fuel and exhaust tips, smoke-free home, no incense/coils on smog days, wet cleaning, recirculation mode.                                                             |
+| **Sustainable alternatives**          | _Smog Action Plan → Greener choices_: commute switch chosen by distance and air quality (walk / cycle / metro), carpooling, replacing wood/coal heating, no open burning, engine-off when waiting.                                                                         |
+| **Tailored to location**              | Five cities × nine neighbourhoods, live Open-Meteo air and weather per city, neighbourhood-level estimates, real road routes (OSRM) and city-local time.                                                                                                                   |
+| **Tailored to lifestyle**             | Lifestyle form: household, commute mode and distance, cooking fuel, heating, purifier ownership, smoking at home. The plan rebuilds instantly and is saved only on the device.                                                                                             |
+| **Clearly explain the direct impact** | Every action has an **Impact** line. Headline totals show the % less PM inhaled by timing outdoor activity, the % lower dose on the cleanest route and the **kg of CO₂ avoided per week**.                                                                                 |
 
-- Pollution varies sharply **between neighbourhoods** (a park vs. a traffic junction).
-- The **route** you take changes how much you inhale, and the fastest route is often the dirtiest.
-- Pollution follows a **daily cycle**; timing outdoor activity can cut exposure substantially.
-- **Sensitive groups** (asthma, elderly, children, athletes) need different guidance.
-- People notice **local events** (waste burning, construction dust) long before any sensor network does.
+## 2. Feature tour
 
-## 2. Solution
-
-| Need                     | AeroPulse feature                                                                                                              |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| Street-level picture     | Interactive map with an interpolated AQI heat grid and 9 modelled zones per city                                               |
-| Lower-exposure travel    | Route planner comparing **fastest vs. cleanest** candidates by inhaled PM2.5 dose, using a Pareto filter (time, dose, hazards) |
-| Better timing            | 24-hour outlook highlighting the lowest- and highest-exposure two-hour windows                                                 |
-| Personalised guidance    | Health profiles adjust sensitivity thresholds and breathing rates                                                              |
-| Community signal         | Report local hazards; they immediately raise modelled pollution and re-rank routes                                             |
-| Plain-language answers   | Offline assistant grounded in the dashboard numbers, with optional server-side Gemini rephrasing                               |
-| Works on bad connections | Every live source has a deterministic simulated fallback; the UI never blocks on the network                                   |
-
-Cities: **Bengaluru, Delhi, Mumbai, London, New York.**
+1. **Pick your city and health profile** in the top bar; live data loads automatically (with an offline simulation fallback).
+2. **Fill in "About your household"** to get a prioritised plan (_Do first → Recommended → Good habit_).
+3. **Plan a trip**: compare the fastest and the cleanest route by inhaled PM2.5 dose.
+4. **Check the 24-hour outlook** for the cleanest and smoggiest two-hour windows.
+5. **Ask the assistant**: "Plan my family's day", "Indoor air hacks", "Greener alternatives", or anything in your own words.
+6. **Report local hazards** like waste burning; they immediately raise modelled pollution nearby and re-rank routes.
 
 ## 3. Architecture
 
@@ -45,9 +45,10 @@ src/
 ├── config/constants.ts     # Every threshold and limit in one auditable place
 ├── types/airQuality.ts     # Domain types
 ├── data/cityPresets.ts     # Cities and illustrative zones
-├── hooks/                  # useAirQuality, useRouteCandidates, useHazardReports, useTheme
+├── hooks/                  # useAirQuality, useRouteCandidates, useHazardReports, useLifestyle, useTheme
 ├── services/apiClient.ts   # Open-Meteo + OSRM client: cache, de-dup, back-off, validation, fallback
 ├── utils/                  # Pure, framework-free logic (100% unit-tested)
+│   ├── actionPlan.ts       #   Smog Action Plan: routines, indoor hacks, alternatives + impact
 │   ├── aqiEngine.ts        #   AQI, spatial field, simulation, exposure dose
 │   ├── routing.ts          #   Pareto frontier and route choice
 │   ├── insights.ts         #   Grounded assistant answers
@@ -85,7 +86,7 @@ required. To enable the optional AI enhancement set `GEMINI_API_KEY` and `GEMINI
 
 | Area              | What we do                                                                                                                                                                                                                                                     |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Testing**       | 85 unit tests (`node:test`) over the compiled TypeScript core, ~99.7 % line coverage; 19 server tests for the API (guards, origin checks, rate limiting, upstream errors, key isolation). CI runs on Node 20 and 22.                                           |
+| **Testing**       | 112 unit tests (`node:test`) over the compiled TypeScript core, ~99.8 % line coverage; 19 server tests for the API (guards, origin checks, rate limiting, upstream errors, key isolation). CI runs on Node 20 and 22.                                          |
 | **Security**      | Strict CSP and HSTS, COOP/CORP, no secrets client-side, input sanitisation, schema-validated API responses, rate limiting, generic error messages. Details: [docs/SECURITY.md](docs/SECURITY.md).                                                              |
 | **Accessibility** | Skip link, landmarks, labelled controls, native modal dialog, live regions, keyboard-accessible table alternative to the map, text alongside colour, AA-contrast light theme, reduced-motion support. Details: [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md). |
 | **Efficiency**    | Memoised derived data and components, debounced routing, 5-minute response cache with in-flight de-duplication, exponential back-off, vendor chunk splitting, immutable asset caching.                                                                         |
