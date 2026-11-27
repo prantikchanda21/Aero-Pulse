@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "module": "CommonJS",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true,
+    "types": [],
+    "rootDir": "src"
+  },
+  "files": [
+    "src/config/constants.ts",
+    "src/types/airQuality.ts",
+    "src/data/cityPresets.ts",
+    "src/utils/aqiEngine.ts",
+    "src/utils/format.ts",
+    "src/utils/hazards.ts",
+    "src/utils/insights.ts",
+    "src/utils/routing.ts",
+    "src/utils/security.ts",
+    "src/services/apiClient.ts"
+  ]
+}
