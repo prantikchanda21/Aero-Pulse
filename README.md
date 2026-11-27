@@ -7,7 +7,7 @@
 > choices."_
 
 [![CI](https://img.shields.io/badge/CI-typecheck%20%7C%20tests%20%7C%20build%20%7C%20audit-10b981)](.github/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-131%20passing-10b981)
+![Tests](https://img.shields.io/badge/tests-141%20passing-10b981)
 ![Coverage](https://img.shields.io/badge/core%20coverage-99%25-10b981)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
 
@@ -57,6 +57,7 @@ src/
 │   └── format.ts           #   Time-zone-aware formatting
 └── components/             # Small, memoised, accessible UI components
 api/assistant.js            # Vercel function: hardened Gemini proxy (key never reaches the browser)
+api/health.js               # GET /api/health (config status) and ?check=gemini (live test call)
 ```
 
 **Design principles**
@@ -82,11 +83,13 @@ Import the repository (framework: Vite, build `npm run build`, output `dist`). N
 required. To enable the optional AI enhancement set `GEMINI_API_KEY` and `GEMINI_MODEL` (e.g. a current
 `gemini-*` model id) in Project Settings and redeploy. Never prefix the key with `VITE_`. See `.env.example`.
 
+Check the deployment at `/api/health`, or `/api/health?check=gemini` to make a live test call to Gemini (rate-limited, never exposes the key).
+
 ## 5. Quality
 
 | Area              | What we do                                                                                                                                                                                                                                                     |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Testing**       | 112 unit tests (`node:test`) over the compiled TypeScript core, ~99.8 % line coverage; 19 server tests for the API (guards, origin checks, rate limiting, upstream errors, key isolation). CI runs on Node 20 and 22.                                          |
+| **Testing**       | 112 unit tests (`node:test`) over the compiled TypeScript core, ~99.8 % line coverage; 29 server tests for the API and health check (guards, origin checks, rate limiting, upstream errors, key isolation). CI runs on Node 20 and 22.                         |
 | **Security**      | Strict CSP and HSTS, COOP/CORP, no secrets client-side, input sanitisation, schema-validated API responses, rate limiting, generic error messages. Details: [docs/SECURITY.md](docs/SECURITY.md).                                                              |
 | **Accessibility** | Skip link, landmarks, labelled controls, native modal dialog, live regions, keyboard-accessible table alternative to the map, text alongside colour, AA-contrast light theme, reduced-motion support. Details: [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md). |
 | **Efficiency**    | Memoised derived data and components, debounced routing, 5-minute response cache with in-flight de-duplication, exponential back-off, vendor chunk splitting, immutable asset caching.                                                                         |

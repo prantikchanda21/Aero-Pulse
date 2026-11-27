@@ -66,7 +66,7 @@ export const UI = {
   /** Maximum characters of an assistant answer that are rendered. */
   ANSWER_MAX_LENGTH: 1_500,
   /** Client-side timeout for the optional Gemini call. */
-  ASSISTANT_TIMEOUT_MS: 5_000,
+  ASSISTANT_TIMEOUT_MS: 10_000,
 } as const;
 
 /** Network client behaviour. */

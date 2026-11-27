@@ -18,7 +18,8 @@ export const LIMITS = Object.freeze({
   RATE_GLOBAL_PER_WINDOW: 30,
   RATE_WINDOW_MS: 60_000,
   MAX_TRACKED_CLIENTS: 1000,
-  UPSTREAM_TIMEOUT_MS: 4000,
+  /** Newer Gemini models "think" first; allow time within Vercel's 10 s function limit. */
+  UPSTREAM_TIMEOUT_MS: 8500,
 });
 
 const MODEL_PATTERN = /^gemini-[a-zA-Z0-9._-]+$/;
@@ -163,7 +164,8 @@ export default async function handler(req, res) {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
           contents: [{ role: 'user', parts: [{ text: JSON.stringify(input) }] }],
-          generationConfig: { maxOutputTokens: 512, temperature: 0.2 },
+          // Generous budget: on thinking models, reasoning tokens count towards this limit.
+          generationConfig: { maxOutputTokens: 2048, temperature: 0.2 },
         }),
       },
     );

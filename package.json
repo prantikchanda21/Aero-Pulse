@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node scripts/test-core.mjs",
     "test:coverage": "node scripts/test-core.mjs --coverage",
-    "test:server": "node --test tests/server.test.mjs",
+    "test:server": "node --test tests/server.test.mjs tests/health.test.mjs",
     "test:all": "npm test && npm run test:server",
     "format": "npx --yes prettier@3 --write .",
     "format:check": "npx --yes prettier@3 --check .",
