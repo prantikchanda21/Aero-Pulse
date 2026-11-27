@@ -1,0 +1,11 @@
+export type Coord=[number,number];
+export type Pollutants={pm25:number;pm10:number;no2:number;o3:number;co:number};
+export type Zone={name:string;coord:Coord;factor:number};
+export type City={id:string;name:string;center:Coord;timezone:string;base:number;zones:Zone[]};
+export type HazardKind='Heavy Traffic'|'Construction Dust'|'Open Waste Burning'|'Industrial Smoke';
+export type Hazard={id:string;cityId:string;coord:Coord;kind:HazardKind;note:string;created:number};
+export type Profile='General Adult'|'Asthma / Respiratory Condition'|'Outdoor Runner / Cyclist'|'Elderly / Children';
+export type Mode='Walking'|'Cycling'|'Commute';
+export type Hour={time:string;aqi:number;pm25:number;pollutants:Pollutants};
+export type AirData={source:'live'|'simulation';pollutants:Pollutants;hours:Hour[];weather:{temp:number;humidity:number;wind:number};weatherLive:boolean};
+export type Route={points:Coord[];km:number;minutes:number;pm25:number;dose:number;source:'live'|'simulation';hazards:number};
